@@ -5,337 +5,670 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Sistema de Gestión de Laboratorio Clínico.">
   <link rel="icon" type="image/png" href="icono.png">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/app.js" defer></script>
   <title>SGLC | Sistema de Gestión de Laboratorio Clínico</title>
 </head>
 <body>
 
   <header id="menu">
-    <img src="logo.png" alt="Logo del Sistema de Gestión de Laboratorio Clínico" width="240" height="80"> 
+    <img src="logo.png" alt="Logo del Sistema de Gestión de Laboratorio Clínico" width="240" height="80" fetchpriority="high">
     <h1>Sistema de Gestión de Laboratorio Clínico</h1>
+    <button type="button" id="boton-menu" aria-expanded="false">Menú</button>
 
     <nav aria-label="Navegación principal">
       <ul>
-        <li><p><a href="#menu">Inicio</a></p></li>
-        <li><p><a href="#pacientes">Pacientes</a></p></li>
-        <li><p><a href="#medicos">Médicos</a></p></li>
-        <li><p><a href="#examenes">Exámenes</a></p></li>
-        <li><p><a href="#solicitudes">Solicitudes</a></p></li>
-        <li><p><a href="#resultados">Resultados e informes</a></p></li>
+        <li><p><a href="#inicio">Inicio</a></p></li>
+        <li>
+          <details name="submenu">
+            <summary>Gestión</summary>
+            <ul>
+              <li><p><a href="#pacientes">Pacientes</a></p></li>
+              <li><p><a href="#medicos">Médicos</a></p></li>
+            </ul>
+          </details>
+        </li>
+        <li>
+          <details name="submenu">
+            <summary>Exámenes</summary>
+            <ul>
+              <li><p><a href="#examenes">Catálogo de exámenes</a></p></li>
+              <li><p><a href="#solicitudes">Solicitudes</a></p></li>
+              <li><p><a href="#resultados">Resultados e informes</a></p></li>
+            </ul>
+          </details>
+        </li>
+        <li>
+          <details name="submenu">
+            <summary>Administración</summary>
+            <ul>
+              <li><p><a href="#usuarios">Usuarios</a></p></li>
+              <li><p><a href="#roles">Roles y permisos</a></p></li>
+              <li><p><a href="#laboratorio">Laboratorio</a></p></li>
+            </ul>
+          </details>
+        </li>
       </ul>
     </nav>
   </header>
 
   <main id="contenido">
-  
 
-    <section id="pacientes">
+    <section id="inicio">
+      <h2>Panel administrativo</h2>
+      <p>Resumen general del laboratorio.</p>
+
+      <div class="tarjetas">
+        <a href="#pacientes">Pacientes <strong data-total="pacientes">0</strong></a>
+        <a href="#medicos">Médicos <strong data-total="medicos">0</strong></a>
+        <a href="#examenes">Exámenes <strong data-total="examenes">0</strong></a>
+        <a href="#solicitudes">Solicitudes <strong data-total="solicitudes">0</strong></a>
+        <a href="#resultados">Informes pendientes <strong data-total="pendientes">0</strong></a>
+        <a href="#usuarios">Usuarios <strong data-total="usuarios">0</strong></a>
+      </div>
+
+      <div class="tabla">
+        <table id="tabla-actividad" border="1">
+          <caption>Actividad reciente</caption>
+          <thead>
+            <tr>
+              <th scope="col">Hora</th>
+              <th scope="col">Actividad</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <p id="sin-actividad">Todavía no hay actividad.</p>
+      </div>
+    </section>
+
+    <hr>
+
+    <section id="pacientes" hidden>
       <h2>Pacientes</h2>
       <p>Registro de los datos personales y de contacto de cada paciente.</p>
 
-      <table border="1">
-        <caption>Listado de pacientes</caption>
-        <thead>
-          <tr>
-            <th scope="col">Código</th>
-            <th scope="col">Paciente</th>
-            <th scope="col">Correo</th>
-            <th scope="col">Estado</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th scope="row">PAC-001</th>
-            <td>Ana Torres</td>
-            <td>ana@example.test</td>
-            <td>Activo</td>
-          </tr>
-          <tr>
-            <th scope="row">PAC-002</th>
-            <td>Luis Mendoza</td>
-            <td>luis@example.test</td>
-            <td>Activo</td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="columnas">
+        <div class="datos">
+          <p class="buscador">
+            <label for="buscar-pacientes">Buscar paciente</label><br>
+            <input type="search" id="buscar-pacientes" data-tabla="tabla-pacientes">
+          </p>
+          <div class="tabla">
+            <table id="tabla-pacientes" border="1">
+              <caption>Listado de pacientes</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Código</th>
+                  <th scope="col">Paciente</th>
+                  <th scope="col">Correo</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col">Acciones</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
 
-      <h3 id="registro-paciente">Registro de paciente</h3>
-      <p id="ayuda-formulario">Los campos marcados con * son obligatorios.</p>
+        <div class="registro">
+          <h3 id="registro-paciente">Registro de paciente</h3>
+          <p id="ayuda-formulario">Los campos marcados con * son obligatorios.</p>
 
-      <form id="formulario-paciente">
-        <fieldset>
-          <legend>Datos personales</legend>
-          <p>
-            <label for="tipo-documento">Tipo de documento *</label><br>
-            <select id="tipo-documento" name="tipo_documento" required>
-              <option value="">Seleccione una opción</option>
-              <option value="cedula">Cédula</option>
-              <option value="pasaporte">Pasaporte</option>
-            </select>
-          </p>
-          <p>
-            <label for="documento">Número de documento *</label><br>
-            <input type="text" id="documento" name="documento" required>
-          </p>
-          <p>
-            <label for="nombres">Nombres *</label><br>
-            <input type="text" id="nombres" name="nombres" required>
-          </p>
-          <p>
-            <label for="apellidos">Apellidos *</label><br>
-            <input type="text" id="apellidos" name="apellidos"  required>
-          </p>
-          <p>
-            <label for="nacimiento">Fecha de nacimiento *</label><br>
-            <input type="date" id="nacimiento" name="fecha_nacimiento" required>
-          </p>
-        </fieldset>
+          <form id="formulario-paciente">
+            <fieldset>
+              <legend>Datos personales</legend>
+              <p>
+                <label for="tipo-documento">Tipo de documento *</label><br>
+                <select id="tipo-documento" name="tipo_documento" required>
+                  <option value="">Seleccione una opción</option>
+                  <option value="cedula">Cédula</option>
+                  <option value="pasaporte">Pasaporte</option>
+                </select>
+              </p>
+              <p>
+                <label for="documento">Número de documento *</label><br>
+                <input type="text" id="documento" name="documento" required>
+              </p>
+              <p>
+                <label for="nombres">Nombres *</label><br>
+                <input type="text" id="nombres" name="nombres" required>
+              </p>
+              <p>
+                <label for="apellidos">Apellidos *</label><br>
+                <input type="text" id="apellidos" name="apellidos"  required>
+              </p>
+              <p>
+                <label for="nacimiento">Fecha de nacimiento *</label><br>
+                <input type="date" id="nacimiento" name="fecha_nacimiento" required>
+              </p>
+            </fieldset>
 
-        <fieldset>
-          <legend>Datos de contacto</legend>
-          <p>
-            <label for="correo">Correo electrónico *</label><br>
-            <input type="email" id="correo" name="correo" required>
-          </p>
-          <p>
-            <label for="telefono">Teléfono</label><br>
-            <input type="tel" id="telefono" name="telefono">
-          </p>
-          <p>
-            <label for="direccion">Dirección</label><br>
-            <textarea id="direccion" name="direccion" ></textarea>
-          </p>
-        </fieldset>
+            <fieldset>
+              <legend>Datos de contacto</legend>
+              <p>
+                <label for="correo">Correo electrónico *</label><br>
+                <input type="email" id="correo" name="correo" required>
+              </p>
+              <p>
+                <label for="telefono">Teléfono</label><br>
+                <input type="tel" id="telefono" name="telefono">
+              </p>
+              <p>
+                <label for="direccion">Dirección</label><br>
+                <textarea id="direccion" name="direccion" ></textarea>
+              </p>
+            </fieldset>
 
-        <p>
-          <button type="submit">Registrar paciente</button>
-          <button type="reset">Limpiar formulario</button>
-        </p>
-      </form>
+            <p>
+              <button type="submit">Registrar paciente</button>
+              <button type="reset">Limpiar formulario</button>
+            </p>
+          </form>
+        </div>
+      </div>
     </section>
 
     <hr>
 
-    <section id="medicos">
+    <section id="medicos" hidden>
       <h2>Médicos</h2>
       <p>Organización de los médicos que remiten pacientes al laboratorio.</p>
-      <table border="1">
-        <caption>Listado de médicos</caption>
-        <thead>
-          <tr>
-            <th scope="col">Código</th>
-            <th scope="col">Médico</th>
-            <th scope="col">Especialidad</th>
-            <th scope="col">Estado</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th scope="row">MED-001</th>
-            <td>María López</td>
-            <td>Medicina general</td>
-            <td>Activo</td>
-          </tr>
-        </tbody>
-      </table>
-      <h3>Registro de médico</h3>
-      <form id="formulario-medico">
-        <fieldset>
-          <legend>Datos personales</legend>
-          <p>
-            <label for="medico-tipo-documento">Tipo de documento *</label><br>
-            <select id="medico-tipo-documento" name="tipo_documento" required>
-              <option value="">Seleccione una opción</option>
-              <option value="cedula">Cédula</option>
-              <option value="pasaporte">Pasaporte</option>
-            </select>
+
+      <div class="columnas">
+        <div class="datos">
+          <p class="buscador">
+            <label for="buscar-medicos">Buscar médico</label><br>
+            <input type="search" id="buscar-medicos" data-tabla="tabla-medicos">
           </p>
-          <p><label for="medico-documento">Número de documento *</label><br>
-            <input type="text" id="medico-documento" name="documento" required></p>
-          <p><label for="medico-nombres">Nombres *</label><br>
-            <input type="text" id="medico-nombres" name="nombres" required></p>
-          <p><label for="medico-apellidos">Apellidos *</label><br>
-            <input type="text" id="medico-apellidos" name="apellidos" required></p>
-        </fieldset>
-        <fieldset>
-          <legend>Información profesional y contacto</legend>
-          <p><label for="medico-especialidad">Especialidad principal *</label><br>
-            <input type="text" id="medico-especialidad" name="especialidad" required></p>
-          <p><label for="medico-comision">Comisión (%)</label><br>
-            <input type="number" id="medico-comision" name="comision" min="0" max="100" step="0.0001"></p>
-          <p><label for="medico-correo">Correo electrónico *</label><br>
-            <input type="email" id="medico-correo" name="correo" required></p>
-          <p><label for="medico-telefono">Teléfono</label><br>
-            <input type="tel" id="medico-telefono" name="telefono"></p>
-          <p><label for="medico-direccion">Dirección</label><br>
-            <textarea id="medico-direccion" name="direccion"></textarea></p>
-        </fieldset>
-        <p><button type="submit">Registrar médico</button>
-          <button type="reset">Limpiar formulario</button></p>
-      </form>
+          <div class="tabla">
+            <table id="tabla-medicos" border="1">
+              <caption>Listado de médicos</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Código</th>
+                  <th scope="col">Médico</th>
+                  <th scope="col">Especialidad</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col">Acciones</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="registro">
+          <h3>Registro de médico</h3>
+          <form id="formulario-medico">
+            <fieldset>
+              <legend>Datos personales</legend>
+              <p>
+                <label for="medico-tipo-documento">Tipo de documento *</label><br>
+                <select id="medico-tipo-documento" name="tipo_documento" required>
+                  <option value="">Seleccione una opción</option>
+                  <option value="cedula">Cédula</option>
+                  <option value="pasaporte">Pasaporte</option>
+                </select>
+              </p>
+              <p><label for="medico-documento">Número de documento *</label><br>
+                <input type="text" id="medico-documento" name="documento" required></p>
+              <p><label for="medico-nombres">Nombres *</label><br>
+                <input type="text" id="medico-nombres" name="nombres" required></p>
+              <p><label for="medico-apellidos">Apellidos *</label><br>
+                <input type="text" id="medico-apellidos" name="apellidos" required></p>
+            </fieldset>
+            <fieldset>
+              <legend>Información profesional y contacto</legend>
+              <p><label for="medico-especialidad">Especialidad principal *</label><br>
+                <input type="text" id="medico-especialidad" name="especialidad" required></p>
+              <p><label for="medico-comision">Comisión (%)</label><br>
+                <input type="number" id="medico-comision" name="comision" min="0" max="100" step="0.0001"></p>
+              <p><label for="medico-correo">Correo electrónico *</label><br>
+                <input type="email" id="medico-correo" name="correo" required></p>
+              <p><label for="medico-telefono">Teléfono</label><br>
+                <input type="tel" id="medico-telefono" name="telefono"></p>
+              <p><label for="medico-direccion">Dirección</label><br>
+                <textarea id="medico-direccion" name="direccion"></textarea></p>
+            </fieldset>
+            <p><button type="submit">Registrar médico</button>
+              <button type="reset">Limpiar formulario</button></p>
+          </form>
+        </div>
+      </div>
     </section>
 
     <hr>
 
-    <section id="examenes">
+    <section id="examenes" hidden>
       <h2>Catálogo de exámenes</h2>
       <p>Consulta de los exámenes organizados por categoría.</p>
-      <table border="1">
-        <caption>Lista de exámenes</caption>
-        <thead>
-          <tr>
-            <th scope="col">Código</th>
-            <th scope="col">Examen</th>
-            <th scope="col">Categoría</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row">EX-001</th><td>Hemograma</td><td>Hematología</td></tr>
-          <tr><th scope="row">EX-002</th><td>Glucosa</td><td>Bioquímica</td></tr>
-          <tr><th scope="row">EX-003</th><td>Creatinina</td><td>Bioquímica</td></tr>
-        </tbody>
-      </table>
-      <h3>Registro de examen</h3>
-      <form id="formulario-examen">
-        <fieldset>
-          <legend>Datos del examen</legend>
-          <p><label for="examen-codigo">Código *</label><br>
-            <input type="text" id="examen-codigo" name="codigo" required></p>
-          <p><label for="examen-nombre">Nombre del examen *</label><br>
-            <input type="text" id="examen-nombre" name="nombre" required></p>
-          <p>
-            <label for="examen-categoria">Categoría *</label><br>
-            <select id="examen-categoria" name="categoria" required>
-              <option value="">Seleccione una categoría</option>
-              <option value="hematologia">Hematología</option>
-              <option value="bioquimica">Bioquímica</option>
-              <option value="otra">Otra</option>
-            </select>
+
+      <div class="columnas">
+        <div class="datos">
+          <p class="buscador">
+            <label for="buscar-examenes">Buscar examen</label><br>
+            <input type="search" id="buscar-examenes" data-tabla="tabla-examenes">
           </p>
-          <p><label for="examen-precio">Precio (USD) *</label><br>
-            <input type="number" id="examen-precio" name="precio" min="0" step="0.0001" required></p>
-          <p><label for="examen-indicaciones">Indicaciones</label><br>
-            <textarea id="examen-indicaciones" name="indicaciones"></textarea></p>
-        </fieldset>
-        <fieldset>
-          <legend>Parámetro del examen</legend>
-          <p><label for="examen-parametro">Nombre del parámetro *</label><br>
-            <input type="text" id="examen-parametro" name="parametro" required></p>
-          <p>
-            <label for="examen-tipo-resultado">Tipo de resultado *</label><br>
-            <select id="examen-tipo-resultado" name="tipo_resultado" required>
-              <option value="">Seleccione una opción</option>
-              <option value="numerico">Numérico</option>
-              <option value="texto">Texto</option>
-            </select>
-          </p>
-          <p><label for="examen-unidad">Unidad de medida</label><br>
-            <input type="text" id="examen-unidad" name="unidad"></p>
-        </fieldset>
-        <p><button type="submit">Registrar examen</button>
-          <button type="reset">Limpiar formulario</button></p>
-      </form>
+          <div class="tabla">
+            <table id="tabla-examenes" border="1">
+              <caption>Lista de exámenes</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Código</th>
+                  <th scope="col">Examen</th>
+                  <th scope="col">Categoría</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="registro">
+          <h3>Registro de examen</h3>
+          <form id="formulario-examen">
+            <fieldset>
+              <legend>Datos del examen</legend>
+              <p><label for="examen-codigo">Código *</label><br>
+                <input type="text" id="examen-codigo" name="codigo" required></p>
+              <p><label for="examen-nombre">Nombre del examen *</label><br>
+                <input type="text" id="examen-nombre" name="nombre" required></p>
+              <p>
+                <label for="examen-categoria">Categoría *</label><br>
+                <select id="examen-categoria" name="categoria" required>
+                  <option value="">Seleccione una categoría</option>
+                  <option value="hematologia">Hematología</option>
+                  <option value="bioquimica">Bioquímica</option>
+                  <option value="otra">Otra</option>
+                </select>
+              </p>
+              <p><label for="examen-precio">Precio (USD) *</label><br>
+                <input type="number" id="examen-precio" name="precio" min="0" step="0.0001" required></p>
+              <p><label for="examen-indicaciones">Indicaciones</label><br>
+                <textarea id="examen-indicaciones" name="indicaciones"></textarea></p>
+            </fieldset>
+            <fieldset>
+              <legend>Parámetro del examen</legend>
+              <p><label for="examen-parametro">Nombre del parámetro *</label><br>
+                <input type="text" id="examen-parametro" name="parametro" required></p>
+              <p>
+                <label for="examen-tipo-resultado">Tipo de resultado *</label><br>
+                <select id="examen-tipo-resultado" name="tipo_resultado" required>
+                  <option value="">Seleccione una opción</option>
+                  <option value="numerico">Numérico</option>
+                  <option value="texto">Texto</option>
+                </select>
+              </p>
+              <p><label for="examen-unidad">Unidad de medida</label><br>
+                <input type="text" id="examen-unidad" name="unidad"></p>
+            </fieldset>
+            <p><button type="submit">Registrar examen</button>
+              <button type="reset">Limpiar formulario</button></p>
+          </form>
+        </div>
+      </div>
     </section>
 
     <hr>
 
-    <section id="solicitudes">
+    <section id="solicitudes" hidden>
       <h2>Solicitudes de exámenes</h2>
       <p>Registro del paciente, médico remitente y exámenes solicitados.</p>
-      <table border="1">
-        <caption>Listado de solicitudes</caption>
-        <thead><tr>
-          <th scope="col">Código</th><th scope="col">Paciente</th>
-          <th scope="col">Examen</th><th scope="col">Estado</th>
-        </tr></thead>
-        <tbody><tr>
-          <th scope="row">SOL-001</th><td>Ana Torres</td><td>Hemograma</td><td>Pendiente</td>
-        </tr></tbody>
-      </table>
-      <h3>Registro de solicitud</h3>
-      <form id="formulario-solicitud">
-        <fieldset>
-          <legend>Datos de la solicitud</legend>
-          <p>
-            <label for="solicitud-paciente">Paciente *</label><br>
-            <select id="solicitud-paciente" name="paciente" required>
-              <option value="">Seleccione un paciente</option>
-              <option value="PAC-001">PAC-001 · Ana Torres</option>
-              <option value="PAC-002">PAC-002 · Luis Mendoza</option>
-            </select>
+
+      <div class="columnas">
+        <div class="datos">
+          <p class="buscador">
+            <label for="buscar-solicitudes">Buscar solicitud</label><br>
+            <input type="search" id="buscar-solicitudes" data-tabla="tabla-solicitudes">
           </p>
-          <p>
-            <label for="solicitud-medico">Médico remitente</label><br>
-            <select id="solicitud-medico" name="medico">
-              <option value="">Sin médico remitente</option>
-              <option value="MED-001">MED-001 · María López</option>
-            </select>
-          </p>
-          <p><label for="solicitud-fecha">Fecha de solicitud *</label><br>
-            <input type="date" id="solicitud-fecha" name="fecha" required></p>
-          <fieldset aria-describedby="ayuda-examenes">
-            <legend>Exámenes</legend>
-            <p id="ayuda-examenes">Marque los exámenes que desea solicitar.</p>
-            <p>
-              <input type="checkbox" id="solicitud-hemograma" name="examenes" value="EX-001">
-              <label for="solicitud-hemograma">Hemograma</label>
-            </p>
-            <p>
-              <input type="checkbox" id="solicitud-glucosa" name="examenes" value="EX-002">
-              <label for="solicitud-glucosa">Glucosa</label>
-            </p>
-            <p>
-              <input type="checkbox" id="solicitud-creatinina" name="examenes" value="EX-003">
-              <label for="solicitud-creatinina">Creatinina</label>
-            </p>
-          </fieldset>
-          <p><label for="solicitud-observaciones">Observaciones</label><br>
-            <textarea id="solicitud-observaciones" name="observaciones"></textarea></p>
-        </fieldset>
-        <p><button type="submit">Registrar solicitud</button>
-          <button type="reset">Limpiar formulario</button></p>
-      </form>
+          <div class="tabla">
+            <table id="tabla-solicitudes" border="1">
+              <caption>Listado de solicitudes</caption>
+              <thead><tr>
+                <th scope="col">Código</th><th scope="col">Paciente</th>
+                <th scope="col">Examen</th><th scope="col">Estado</th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="registro">
+          <h3>Registro de solicitud</h3>
+          <form id="formulario-solicitud">
+            <fieldset>
+              <legend>Datos de la solicitud</legend>
+              <p>
+                <label for="solicitud-paciente">Paciente *</label><br>
+                <select id="solicitud-paciente" name="paciente" required>
+                  <option value="">Seleccione un paciente</option>
+                </select>
+              </p>
+              <p>
+                <label for="solicitud-medico">Médico remitente</label><br>
+                <select id="solicitud-medico" name="medico">
+                  <option value="">Sin médico remitente</option>
+                </select>
+              </p>
+              <p><label for="solicitud-fecha">Fecha de solicitud *</label><br>
+                <input type="date" id="solicitud-fecha" name="fecha" required></p>
+              <fieldset id="lista-examenes" aria-describedby="ayuda-examenes">
+                <legend>Exámenes</legend>
+                <p id="ayuda-examenes">Marque los exámenes que desea solicitar.</p>
+                <div id="casillas-examenes"></div>
+              </fieldset>
+              <p><label for="solicitud-observaciones">Observaciones</label><br>
+                <textarea id="solicitud-observaciones" name="observaciones"></textarea></p>
+            </fieldset>
+            <p><button type="submit">Registrar solicitud</button>
+              <button type="reset">Limpiar formulario</button></p>
+          </form>
+        </div>
+      </div>
     </section>
 
     <hr>
 
-    <section id="resultados">
+    <section id="resultados" hidden>
       <h2>Resultados e informes</h2>
       <p>Registro de resultados de los exámenes y seguimiento del informe.</p>
-      <table border="1">
-        <caption>Listado de resultados e informes</caption>
-        <thead><tr>
-          <th scope="col">Solicitud</th><th scope="col">Paciente</th>
-          <th scope="col">Examen</th><th scope="col">Estado del informe</th>
-        </tr></thead>
-        <tbody><tr>
-          <th scope="row">SOL-001</th><td>Ana Torres</td><td>Hemograma</td><td>Pendiente</td>
-        </tr></tbody>
-      </table>
-      <h3>Registro de resultados</h3>
-      <form id="formulario-resultado">
-        <fieldset>
-          <legend>Solicitud y resultado</legend>
-          <p>
-            <label for="resultado-detalle">Solicitud y examen *</label><br>
-            <select id="resultado-detalle" name="detalle_solicitud" required>
-              <option value="">Seleccione una opción</option>
-              <option value="SOL-001-EX-001">SOL-001 · Ana Torres · Hemograma</option>
-            </select>
+
+      <div class="columnas">
+        <div class="datos">
+          <p class="buscador">
+            <label for="buscar-resultados">Buscar resultado</label><br>
+            <input type="search" id="buscar-resultados" data-tabla="tabla-resultados">
           </p>
-          <p><label for="resultado-parametro">Parámetro *</label><br>
-            <input type="text" id="resultado-parametro" name="parametro" required></p>
-          <p><label for="resultado-valor">Resultado *</label><br>
-            <input type="text" id="resultado-valor" name="resultado" required></p>
-          <p><label for="resultado-unidad">Unidad de medida</label><br>
-            <input type="text" id="resultado-unidad" name="unidad"></p>
-          <p><label for="resultado-fecha">Fecha de registro *</label><br>
-            <input type="date" id="resultado-fecha" name="fecha" required></p>
-          <p><label for="resultado-observaciones">Observaciones</label><br>
-            <textarea id="resultado-observaciones" name="observaciones"></textarea></p>
-        </fieldset>
-        <p><button type="submit">Registrar resultado</button>
-          <button type="reset">Limpiar formulario</button></p>
-      </form>
+          <div class="tabla">
+            <table id="tabla-resultados" border="1">
+              <caption>Listado de resultados e informes</caption>
+              <thead><tr>
+                <th scope="col">Solicitud</th><th scope="col">Paciente</th>
+                <th scope="col">Examen</th><th scope="col">Resultado</th>
+                <th scope="col">Estado del informe</th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="registro">
+          <h3>Registro de resultados</h3>
+          <form id="formulario-resultado">
+            <fieldset>
+              <legend>Solicitud y resultado</legend>
+              <p>
+                <label for="resultado-detalle">Solicitud y examen *</label><br>
+                <select id="resultado-detalle" name="detalle_solicitud" required>
+                  <option value="">Seleccione una opción</option>
+                </select>
+              </p>
+              <p><label for="resultado-parametro">Parámetro *</label><br>
+                <input type="text" id="resultado-parametro" name="parametro" required></p>
+              <p><label for="resultado-valor">Resultado *</label><br>
+                <input type="text" id="resultado-valor" name="resultado" required></p>
+              <p><label for="resultado-unidad">Unidad de medida</label><br>
+                <input type="text" id="resultado-unidad" name="unidad"></p>
+              <p><label for="resultado-fecha">Fecha de registro *</label><br>
+                <input type="date" id="resultado-fecha" name="fecha" required></p>
+              <p><label for="resultado-observaciones">Observaciones</label><br>
+                <textarea id="resultado-observaciones" name="observaciones"></textarea></p>
+            </fieldset>
+            <p><button type="submit">Registrar resultado</button>
+              <button type="reset">Limpiar formulario</button></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <hr>
+
+    <section id="usuarios" hidden>
+      <h2>Usuarios</h2>
+      <p>Cuentas de acceso del personal del laboratorio.</p>
+
+      <div class="columnas">
+        <div class="datos">
+          <p class="buscador">
+            <label for="buscar-usuarios">Buscar usuario</label><br>
+            <input type="search" id="buscar-usuarios" data-tabla="tabla-usuarios">
+          </p>
+          <div class="tabla">
+            <table id="tabla-usuarios" border="1">
+              <caption>Listado de usuarios</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Código</th>
+                  <th scope="col">Usuario</th>
+                  <th scope="col">Persona</th>
+                  <th scope="col">Rol</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col">Acciones</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="registro">
+          <h3>Registro de usuario</h3>
+          <form id="formulario-usuario">
+            <fieldset>
+              <legend>Datos personales</legend>
+              <p>
+                <label for="usuario-tipo-documento">Tipo de documento *</label><br>
+                <select id="usuario-tipo-documento" name="tipo_documento" required>
+                  <option value="">Seleccione una opción</option>
+                  <option value="cedula">Cédula</option>
+                  <option value="pasaporte">Pasaporte</option>
+                </select>
+              </p>
+              <p><label for="usuario-documento">Número de documento *</label><br>
+                <input type="text" id="usuario-documento" name="documento" required></p>
+              <p><label for="usuario-nombres">Nombres *</label><br>
+                <input type="text" id="usuario-nombres" name="nombres" required></p>
+              <p><label for="usuario-apellidos">Apellidos *</label><br>
+                <input type="text" id="usuario-apellidos" name="apellidos" required></p>
+              <p><label for="usuario-correo">Correo electrónico *</label><br>
+                <input type="email" id="usuario-correo" name="correo" required></p>
+            </fieldset>
+            <fieldset>
+              <legend>Cuenta de acceso</legend>
+              <p><label for="usuario-nombre">Nombre de usuario *</label><br>
+                <input type="text" id="usuario-nombre" name="usuario" minlength="3" maxlength="50" autocomplete="off" required></p>
+              <p>
+                <label for="usuario-rol">Rol *</label><br>
+                <select id="usuario-rol" name="rol" required>
+                  <option value="">Seleccione un rol</option>
+                </select>
+              </p>
+              <p><label for="usuario-contrasena">Contraseña * (mínimo 10 caracteres)</label><br>
+                <input type="password" id="usuario-contrasena" name="contrasena" minlength="10" autocomplete="new-password" required></p>
+              <p><label for="usuario-confirmar">Confirmar contraseña *</label><br>
+                <input type="password" id="usuario-confirmar" name="confirmar" autocomplete="new-password" required></p>
+            </fieldset>
+            <p><button type="submit">Registrar usuario</button>
+              <button type="reset">Limpiar formulario</button></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <hr>
+
+    <section id="roles" hidden>
+      <h2>Roles y permisos</h2>
+      <p>Define lo que puede hacer cada rol en el sistema.</p>
+
+      <div class="columnas">
+        <div class="datos">
+          <p class="buscador">
+            <label for="buscar-roles">Buscar rol</label><br>
+            <input type="search" id="buscar-roles" data-tabla="tabla-roles">
+          </p>
+          <div class="tabla">
+            <table id="tabla-roles" border="1">
+              <caption>Listado de roles</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Código</th>
+                  <th scope="col">Rol</th>
+                  <th scope="col">Permisos</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col">Acciones</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="registro">
+          <h3>Registro de rol</h3>
+          <form id="formulario-rol">
+            <fieldset>
+              <legend>Datos del rol</legend>
+              <p><label for="rol-codigo">Código * (minúsculas, sin espacios)</label><br>
+                <input type="text" id="rol-codigo" name="codigo" pattern="[a-z_]+" title="Solo letras minúsculas y guion bajo" required></p>
+              <p><label for="rol-nombre">Nombre del rol *</label><br>
+                <input type="text" id="rol-nombre" name="nombre" required></p>
+              <p><label for="rol-descripcion">Descripción</label><br>
+                <textarea id="rol-descripcion" name="descripcion"></textarea></p>
+            </fieldset>
+            <fieldset>
+              <legend>Permisos</legend>
+              <div class="tabla permisos">
+                <table border="1">
+                  <caption>Marque lo que puede hacer este rol</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Módulo</th>
+                      <th scope="col">Consultar</th>
+                      <th scope="col">Crear</th>
+                      <th scope="col">Editar</th>
+                      <th scope="col">Activar</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row">Pacientes</th>
+                      <td><input type="checkbox" name="permisos" value="pacientes-consultar" aria-label="Consultar pacientes"></td>
+                      <td><input type="checkbox" name="permisos" value="pacientes-crear" aria-label="Crear pacientes"></td>
+                      <td><input type="checkbox" name="permisos" value="pacientes-editar" aria-label="Editar pacientes"></td>
+                      <td><input type="checkbox" name="permisos" value="pacientes-activar" aria-label="Activar pacientes"></td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Médicos</th>
+                      <td><input type="checkbox" name="permisos" value="medicos-consultar" aria-label="Consultar médicos"></td>
+                      <td><input type="checkbox" name="permisos" value="medicos-crear" aria-label="Crear médicos"></td>
+                      <td><input type="checkbox" name="permisos" value="medicos-editar" aria-label="Editar médicos"></td>
+                      <td><input type="checkbox" name="permisos" value="medicos-activar" aria-label="Activar médicos"></td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Exámenes</th>
+                      <td><input type="checkbox" name="permisos" value="examenes-consultar" aria-label="Consultar exámenes"></td>
+                      <td><input type="checkbox" name="permisos" value="examenes-crear" aria-label="Crear exámenes"></td>
+                      <td><input type="checkbox" name="permisos" value="examenes-editar" aria-label="Editar exámenes"></td>
+                      <td><input type="checkbox" name="permisos" value="examenes-activar" aria-label="Activar exámenes"></td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Solicitudes</th>
+                      <td><input type="checkbox" name="permisos" value="solicitudes-consultar" aria-label="Consultar solicitudes"></td>
+                      <td><input type="checkbox" name="permisos" value="solicitudes-crear" aria-label="Crear solicitudes"></td>
+                      <td><input type="checkbox" name="permisos" value="solicitudes-editar" aria-label="Editar solicitudes"></td>
+                      <td><input type="checkbox" name="permisos" value="solicitudes-activar" aria-label="Activar solicitudes"></td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Resultados</th>
+                      <td><input type="checkbox" name="permisos" value="resultados-consultar" aria-label="Consultar resultados"></td>
+                      <td><input type="checkbox" name="permisos" value="resultados-crear" aria-label="Crear resultados"></td>
+                      <td><input type="checkbox" name="permisos" value="resultados-editar" aria-label="Editar resultados"></td>
+                      <td><input type="checkbox" name="permisos" value="resultados-activar" aria-label="Activar resultados"></td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Usuarios</th>
+                      <td><input type="checkbox" name="permisos" value="usuarios-consultar" aria-label="Consultar usuarios"></td>
+                      <td><input type="checkbox" name="permisos" value="usuarios-crear" aria-label="Crear usuarios"></td>
+                      <td><input type="checkbox" name="permisos" value="usuarios-editar" aria-label="Editar usuarios"></td>
+                      <td><input type="checkbox" name="permisos" value="usuarios-activar" aria-label="Activar usuarios"></td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Roles</th>
+                      <td><input type="checkbox" name="permisos" value="roles-consultar" aria-label="Consultar roles"></td>
+                      <td><input type="checkbox" name="permisos" value="roles-crear" aria-label="Crear roles"></td>
+                      <td><input type="checkbox" name="permisos" value="roles-editar" aria-label="Editar roles"></td>
+                      <td><input type="checkbox" name="permisos" value="roles-activar" aria-label="Activar roles"></td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Laboratorio</th>
+                      <td><input type="checkbox" name="permisos" value="laboratorio-consultar" aria-label="Consultar laboratorio"></td>
+                      <td><input type="checkbox" name="permisos" value="laboratorio-crear" aria-label="Crear laboratorio"></td>
+                      <td><input type="checkbox" name="permisos" value="laboratorio-editar" aria-label="Editar laboratorio"></td>
+                      <td><input type="checkbox" name="permisos" value="laboratorio-activar" aria-label="Activar laboratorio"></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </fieldset>
+            <p><button type="submit">Registrar rol</button>
+              <button type="reset">Limpiar formulario</button></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <hr>
+
+    <section id="laboratorio" hidden>
+      <h2>Laboratorio</h2>
+      <p>Identidad y datos de contacto del laboratorio.</p>
+
+      <div class="columnas">
+        <div class="datos">
+          <div class="tabla">
+            <table id="tabla-laboratorio" border="1">
+              <caption>Datos registrados</caption>
+              <tbody>
+                <tr><th scope="row">Nombre</th><td data-dato="nombre"></td></tr>
+                <tr><th scope="row">RUC</th><td data-dato="ruc"></td></tr>
+                <tr><th scope="row">Dirección</th><td data-dato="direccion"></td></tr>
+                <tr><th scope="row">Teléfono</th><td data-dato="telefono"></td></tr>
+                <tr><th scope="row">Correo</th><td data-dato="correo"></td></tr>
+                <tr><th scope="row">Zona horaria</th><td data-dato="zona_horaria"></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="registro">
+          <h3>Registro del laboratorio</h3>
+          <form id="formulario-laboratorio">
+            <fieldset>
+              <legend>Información del laboratorio</legend>
+              <p><label for="laboratorio-nombre">Nombre del laboratorio *</label><br>
+                <input type="text" id="laboratorio-nombre" name="nombre" required></p>
+              <p><label for="laboratorio-ruc">RUC *</label><br>
+                <input type="text" id="laboratorio-ruc" name="ruc" inputmode="numeric" pattern="[0-9]{10}001" title="13 dígitos terminados en 001" required></p>
+              <p><label for="laboratorio-direccion">Dirección *</label><br>
+                <input type="text" id="laboratorio-direccion" name="direccion" required></p>
+              <p><label for="laboratorio-telefono">Teléfono</label><br>
+                <input type="tel" id="laboratorio-telefono" name="telefono"></p>
+              <p><label for="laboratorio-correo">Correo electrónico</label><br>
+                <input type="email" id="laboratorio-correo" name="correo"></p>
+              <p>
+                <label for="laboratorio-zona">Zona horaria *</label><br>
+                <select id="laboratorio-zona" name="zona_horaria" required>
+                  <option value="America/Guayaquil">Ecuador continental</option>
+                  <option value="Pacific/Galapagos">Galápagos</option>
+                </select>
+              </p>
+            </fieldset>
+            <p><button type="submit">Guardar información</button></p>
+          </form>
+        </div>
+      </div>
     </section>
 
     <hr>
@@ -344,6 +677,8 @@
   <footer>
     <p>Derechos reservados &copy; 2026</p>
   </footer>
+
+  <p id="aviso" role="status" hidden></p>
 
 </body>
 </html>
